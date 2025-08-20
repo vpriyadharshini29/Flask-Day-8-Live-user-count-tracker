@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div id="alertBox" class="alert alert-info d-none"></div>
+
+<div class="card shadow mt-3">
+  <div class="card-body d-flex align-items-center gap-3">
+    <h4 class="mb-0">Active Users:</h4>
+    <span id="badge" class="badge text-bg-primary fs-5">—</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let last = null;
+const badge = document.getElementById('badge');
+const alertBox = document.getElementById('alertBox');
+
+// Show temporary alert
+function showAlert(msg) {
+  alertBox.textContent = msg;
+  alertBox.classList.remove('d-none');
+  setTimeout(() => alertBox.classList.add('d-none'), 1500);
+}
+
+// Poll API for user count
+async function poll() {
+  try {
+    const res = await fetch('/api/users/count');
+    const data = await res.json();
+    badge.textContent = data.count;
+
+    if (last !== null && data.count > last) {
+      showAlert('🎉 New users joined! Count increased.');
+    }
+    last = data.count;
+  } catch (err) {
+    console.error('Polling error:', err);
+  }
+}
+
+// Start polling
+poll();
+setInterval(poll, 5000);
+</script>
+{% endblock %}
